@@ -13,6 +13,12 @@ try {
   const { filePath, year } = parseArgs();
 
   let books = await getBooks(filePath);
+
+  books = books.sort(
+    (a, b) =>
+      (a.finishedDate?.getTime() ?? 0) - (b.finishedDate?.getTime() ?? 0)
+  );
+
   books = year
     ? books.filter((b) => b.finishedDate?.getUTCFullYear() === year)
     : books;
