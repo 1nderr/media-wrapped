@@ -18,10 +18,10 @@ const MONTHS = [
   'Dec',
 ];
 
-function getPagesPerPeriod(
+function getBooksPerPeriod(
   books: Book[],
   year: number | undefined
-): { period: string; pages: number }[] {
+): { period: string; books: number }[] {
   const periodOf = (d: Date) =>
     year ? MONTHS[d.getUTCMonth()] : String(d.getUTCFullYear());
   const dated = books.filter((b) => b.finishedDate !== null);
@@ -31,14 +31,13 @@ function getPagesPerPeriod(
 
   return periods.map((period) => ({
     period,
-    pages: dated
-      .filter((b) => periodOf(b.finishedDate as Date) === period)
-      .reduce((sum, b) => sum + (b.pages ?? 0), 0),
+    books: dated.filter((b) => periodOf(b.finishedDate as Date) === period)
+      .length,
   }));
 }
 
-function getPagesSpec(
-  values: { period: string; pages: number }[],
+function getBooksSpec(
+  values: { period: string; books: number }[],
   title: string,
   height: number,
   color: string
@@ -58,7 +57,7 @@ function getPagesSpec(
         axis: { labelAngle: 0 },
       },
       y: {
-        field: 'pages',
+        field: 'books',
         type: 'quantitative',
         title: '',
         axis: { format: ',d' },
@@ -83,9 +82,9 @@ export function generateCharts(
       ...books.flatMap((b) => b.tags.map((t) => t.length))
     ),
     charts: (height) => [
-      getPagesSpec(
-        getPagesPerPeriod(books, year),
-        year ? 'Pages per Month' : 'Pages per Year',
+      getBooksSpec(
+        getBooksPerPeriod(books, year),
+        year ? 'Books per Month' : 'Books per Year',
         height,
         'coral'
       ),
