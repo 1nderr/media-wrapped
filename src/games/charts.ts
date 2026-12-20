@@ -10,7 +10,7 @@ export function generateCharts(
 
   return {
     title: `${year ?? 'All-Time'} Games`,
-    subtitle: `${games.length} games • ${Math.round(completionRate)}% beaten`,
+    subtitle: `${games.length} games • ${Math.round(completionRate)}% completed`,
     data: games,
     maxLabelLength: Math.max(
       ...games.flatMap((g) => [g.genre.length, g.system.length])

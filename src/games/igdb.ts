@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { Game } from './schema.js';
+import sharp from 'sharp';
 
 const AUTH_URL = 'https://id.twitch.tv/oauth2/token';
 const IGDB_URL = 'https://api.igdb.com/v4/games';
@@ -60,14 +61,23 @@ async function downloadCover(imageId: string): Promise<Buffer> {
   }
 }
 
-function coverPath(id: number): string {
-  return `./${COVER_CACHE}/${id}.jpg`;
+function coverPath(id: number, isCompleted: boolean = true): string {
+  return `./${COVER_CACHE}/${id}${isCompleted ? '' : '_gray'}.jpg`;
+}
+
+async function convertToGrayscale(cover: Buffer): Promise<Buffer> {
+  return await sharp(cover).grayscale().png().toBuffer();
 }
 
 export async function downloadCovers(games: Game[]): Promise<string[]> {
   mkdirSync(`./${COVER_CACHE}`, { recursive: true });
 
-  const gamesWithoutCovers = games.filter((g) => !existsSync(coverPath(g.id)));
+  const gamesWithoutCovers = games.filter((game) => {
+    if (game.completed) {
+      return !existsSync(coverPath(game.id));
+    }
+    return !existsSync(coverPath(game.id, false));
+  });
 
   let igdbGames: IgdbGame[] = [];
   if (gamesWithoutCovers.length > 0) {
@@ -84,11 +94,17 @@ export async function downloadCovers(games: Game[]): Promise<string[]> {
 
     try {
       const cover = await downloadCover(igdbGame.cover.image_id);
-      writeFileSync(coverPath(game.id), cover);
+
+      if (game.completed) {
+        writeFileSync(coverPath(game.id), cover);
+      } else {
+        const grayCover = await convertToGrayscale(cover);
+        writeFileSync(coverPath(game.id, false), grayCover);
+      }
     } catch {
       console.warn(`[warn] failed to download cover for "${game.title}"`);
     }
   }
 
-  return games.map((g) => coverPath(g.id)).filter(existsSync);
+  return games.map((g) => coverPath(g.id, g.completed)).filter(existsSync);
 }

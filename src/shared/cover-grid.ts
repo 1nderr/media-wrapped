@@ -28,7 +28,7 @@ function getCoverLayout(
   };
 }
 
-function getBestCoverLayout(
+function getOptimalCoverLayout(
   count: number,
   width: number,
   targetHeight: number
@@ -77,7 +77,7 @@ export function getCoverGrid(
   if (coverPaths.length === 0) {
     return undefined;
   }
-  const layout = getBestCoverLayout(
+  const layout = getOptimalCoverLayout(
     coverPaths.length,
     width,
     CHARTS_TARGET_HEIGHT
