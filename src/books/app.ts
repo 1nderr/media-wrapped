@@ -8,6 +8,7 @@ import {
 } from '../shared/recap.js';
 import { getCoverGrid } from '../shared/cover-grid.js';
 import { writeFileSync } from 'fs';
+import { getCovers } from './covers.js';
 
 try {
   const { filePath, year } = parseArgs();
@@ -28,9 +29,7 @@ try {
     exit(1);
   }
 
-  const coverPaths = year
-    ? books.map((b) => b.coverPath).filter((c) => c !== null)
-    : [];
+  const coverPaths = year ? await getCovers(books) : [];
   const charts = generateCharts(books, year);
   const coverGrid = getCoverGrid(coverPaths, getChartsWidth(charts));
 

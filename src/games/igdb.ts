@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { Game } from './schema.js';
-import sharp from 'sharp';
+import { toGrayscale } from '../shared/images.js';
 
 const AUTH_URL = 'https://id.twitch.tv/oauth2/token';
 const IGDB_URL = 'https://api.igdb.com/v4/games';
@@ -65,10 +65,6 @@ function coverPath(id: number, isCompleted: boolean = true): string {
   return `./${COVER_CACHE}/${id}${isCompleted ? '' : '_gray'}.jpg`;
 }
 
-async function convertToGrayscale(cover: Buffer): Promise<Buffer> {
-  return await sharp(cover).grayscale().png().toBuffer();
-}
-
 export async function downloadCovers(games: Game[]): Promise<string[]> {
   mkdirSync(`./${COVER_CACHE}`, { recursive: true });
 
@@ -98,7 +94,7 @@ export async function downloadCovers(games: Game[]): Promise<string[]> {
       if (game.completed) {
         writeFileSync(coverPath(game.id), cover);
       } else {
-        const grayCover = await convertToGrayscale(cover);
+        const grayCover = await toGrayscale(cover);
         writeFileSync(coverPath(game.id, false), grayCover);
       }
     } catch {
